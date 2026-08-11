@@ -31,6 +31,10 @@ struct adai_generation {
     int finished;
 };
 
+uint32_t adai_api_version(void) {
+    return ADAI_API_VERSION;
+}
+
 static void model_retain(adai_model_t *model) {
     model->references++;
 }
@@ -81,7 +85,16 @@ adai_status_t adai_bundle_load(const char *path,
     if (!out_model || !out_tokenizer) return ADAI_INVALID_ARGUMENT;
     *out_model = NULL;
     *out_tokenizer = NULL;
-    if (out_info) memset(out_info, 0, sizeof(*out_info));
+    if (out_info) {
+        uint32_t caller_size = out_info->struct_size;
+        if (caller_size < ADAI_BUNDLE_INFO_V1_SIZE) {
+            return ADAI_INVALID_ARGUMENT;
+        }
+        size_t clear_size = caller_size < sizeof(*out_info)
+                                ? caller_size : sizeof(*out_info);
+        memset(out_info, 0, clear_size);
+        out_info->struct_size = (uint32_t)sizeof(*out_info);
+    }
     if (!path || !path[0] ||
         (mode != ADAI_LOAD_COPY && mode != ADAI_LOAD_MMAP)) {
         return ADAI_INVALID_ARGUMENT;
@@ -112,6 +125,7 @@ adai_status_t adai_bundle_load(const char *path,
     free(encoder);
 
     if (out_info) {
+        out_info->format_version = metadata.format_version;
         out_info->train_window = metadata.train_window;
         out_info->seed = metadata.seed;
         out_info->input_fingerprint = metadata.input_fingerprint;

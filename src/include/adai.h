@@ -12,7 +12,10 @@
 extern "C" {
 #endif
 
-#define ADAI_API_VERSION 1
+#define ADAI_API_VERSION UINT32_C(1)
+#define ADAI_BUNDLE_FORMAT_OLDEST_SUPPORTED UINT32_C(1)
+#define ADAI_BUNDLE_FORMAT_CURRENT UINT32_C(2)
+#define ADAI_BUNDLE_INFO_V1_SIZE UINT32_C(64)
 
 typedef struct adai_model adai_model_t;
 typedef struct adai_tokenizer adai_tokenizer_t;
@@ -21,15 +24,15 @@ typedef struct adai_generation adai_generation_t;
 
 typedef enum {
     ADAI_OK = 0,
-    ADAI_INVALID_ARGUMENT,
-    ADAI_IO_ERROR,
-    ADAI_FORMAT_ERROR,
-    ADAI_CHECKSUM_ERROR,
-    ADAI_UNSUPPORTED,
-    ADAI_OUT_OF_MEMORY,
-    ADAI_BUFFER_TOO_SMALL,
-    ADAI_MODEL_ERROR,
-    ADAI_FINISHED,
+    ADAI_INVALID_ARGUMENT = 1,
+    ADAI_IO_ERROR = 2,
+    ADAI_FORMAT_ERROR = 3,
+    ADAI_CHECKSUM_ERROR = 4,
+    ADAI_UNSUPPORTED = 5,
+    ADAI_OUT_OF_MEMORY = 6,
+    ADAI_BUFFER_TOO_SMALL = 7,
+    ADAI_MODEL_ERROR = 8,
+    ADAI_FINISHED = 9,
 } adai_status_t;
 
 typedef enum {
@@ -38,15 +41,27 @@ typedef enum {
 } adai_load_mode_t;
 
 typedef struct {
-    size_t train_window;
+    uint32_t struct_size;
+    uint32_t format_version;
+    uint64_t train_window;
     uint64_t seed;
     uint64_t input_fingerprint;
     uint64_t input_bytes;
+    uint64_t reserved[3];
 } adai_bundle_info_t;
+
+#define ADAI_BUNDLE_INFO_INIT \
+    { ADAI_BUNDLE_INFO_V1_SIZE, 0, 0, 0, 0, 0, {0, 0, 0} }
+
+/* Runtime/header compatibility check. API version 1 remains source- and
+ * ABI-compatible until the next major API version. */
+uint32_t adai_api_version(void);
 
 /* Load one bundle into separately owned opaque model and tokenizer handles.
  * On failure both outputs are NULL. MMAP accepts version-1 float bundles and
- * creates an inference-only model; COPY also accepts version 2. */
+ * creates an inference-only model; COPY also accepts version 2. If out_info
+ * is non-NULL, initialize it with ADAI_BUNDLE_INFO_INIT. On return,
+ * struct_size reports the bytes understood by the loaded library. */
 adai_status_t adai_bundle_load(const char *path,
                                      adai_load_mode_t mode,
                                      adai_model_t **out_model,

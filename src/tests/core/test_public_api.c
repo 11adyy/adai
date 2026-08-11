@@ -55,10 +55,14 @@ int main(void) {
 
     adai_model_t *model = NULL;
     adai_tokenizer_t *tokenizer = NULL;
-    adai_bundle_info_t info = {0};
+    adai_bundle_info_t info = ADAI_BUNDLE_INFO_INIT;
     if (adai_bundle_load(path, ADAI_LOAD_COPY, &model, &tokenizer,
                             &info) != ADAI_OK ||
-        !model || !tokenizer || adai_model_vocab_size(model) != VOCAB ||
+        !model || !tokenizer || info.struct_size != sizeof(info) ||
+        info.format_version != ADAI_BUNDLE_FORMAT_OLDEST_SUPPORTED ||
+        info.reserved[0] != 0 || info.reserved[1] != 0 ||
+        info.reserved[2] != 0 ||
+        adai_model_vocab_size(model) != VOCAB ||
         adai_model_max_sequence(model) != MAX_SEQUENCE ||
         info.seed != metadata.seed ||
         strcmp(adai_status_string(ADAI_CHECKSUM_ERROR),

@@ -4,6 +4,7 @@ set -euo pipefail
 root="${1:-.}"
 static="$root/libadai.a"
 shared="$root/libadai.so"
+symbol_baseline="$root/tests/compat/public-api-v1.symbols"
 
 for artifact in "$static" "$shared" \
                 "$root/examples/embed_infer.out" \
@@ -14,24 +15,12 @@ for artifact in "$static" "$shared" \
     fi
 done
 
-required_symbols=(
-    adai_bundle_load
-    adai_model_free
-    adai_tokenizer_free
-    adai_model_vocab_size
-    adai_model_max_sequence
-    adai_tokenize
-    adai_detokenize
-    adai_model_forward
-    adai_cache_create
-    adai_cache_reset
-    adai_cache_free
-    adai_cache_forward
-    adai_generation_create
-    adai_generation_free
-    adai_generation_reset
-    adai_generation_next_greedy
-    adai_status_string
+if [[ ! -f "$symbol_baseline" ]]; then
+    echo "public ABI symbol baseline missing: $symbol_baseline" >&2
+    exit 1
+fi
+mapfile -t required_symbols < <(
+    sed -e 's/[[:space:]]*#.*$//' -e '/^[[:space:]]*$/d' "$symbol_baseline"
 )
 
 static_symbols="$(nm -g --defined-only "$static" | awk 'NF >= 3 { print $3 }')"
