@@ -1,6 +1,7 @@
 # Frozen Adai public ABI version 1. Additive API-1 releases append symbols;
 # removal or signature changes require API version 2.
 adai_api_version
+adai_version_string
 adai_bundle_load
 adai_model_free
 adai_tokenizer_free

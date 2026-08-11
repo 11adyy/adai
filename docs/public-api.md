@@ -7,7 +7,8 @@ headers and exposes opaque `adai_model_t`, `adai_tokenizer_t`, `adai_cache_t`, a
 `adai_generation_t` handles. Applications do not depend on the layout of `neural_model_t`, the
 BPE hash maps, activation caches, or CLI configuration structures.
 
-The first contract version is `ADAI_API_VERSION == 1`; `adai_api_version()` lets an
+The project release is reported by `ADAI_VERSION_STRING` and `adai_version_string()`. The
+first independent API contract version is `ADAI_API_VERSION == 1`; `adai_api_version()` lets an
 application compare its header with the loaded library. Every fallible call returns one
 `adai_status_t`; `adai_status_string()` supplies a stable diagnostic phrase without printing
 from the wrapper. Handles are stateful and are not safe for concurrent calls. Separate handles may

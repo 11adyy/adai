@@ -1,6 +1,7 @@
 ADAI_1.0 {
     global:
         adai_api_version;
+        adai_version_string;
         adai_bundle_load;
         adai_model_free;
         adai_tokenizer_free;

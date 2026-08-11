@@ -13,5 +13,6 @@ make -C src public-libs examples
 ./src/examples/embed_generate.out model.bin "hello" 20
 ```
 
-The generated shared-library example carries a relative runtime search path,
-so it finds `src/libadai.so` without changing `LD_LIBRARY_PATH`.
+The generated shared-library example carries relative development and SDK
+runtime search paths, so it finds either `src/libadai.so` or an installed
+adjacent `lib/libadai.so` without changing `LD_LIBRARY_PATH`.

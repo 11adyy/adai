@@ -35,6 +35,10 @@ uint32_t adai_api_version(void) {
     return ADAI_API_VERSION;
 }
 
+const char *adai_version_string(void) {
+    return ADAI_VERSION_STRING;
+}
+
 static void model_retain(adai_model_t *model) {
     model->references++;
 }

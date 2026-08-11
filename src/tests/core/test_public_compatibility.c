@@ -44,6 +44,7 @@ static adai_status_t (*const bundle_load_v1)(
     const char *, adai_load_mode_t, adai_model_t **,
     adai_tokenizer_t **, adai_bundle_info_t *) = adai_bundle_load;
 static uint32_t (*const api_version_v1)(void) = adai_api_version;
+static const char *(*const version_string_v1)(void) = adai_version_string;
 static void (*const model_free_v1)(adai_model_t *) = adai_model_free;
 static void (*const tokenizer_free_v1)(adai_tokenizer_t *) =
     adai_tokenizer_free;
@@ -85,7 +86,8 @@ int main(void) {
         "checksum mismatch", "unsupported", "out of memory",
         "buffer too small", "model error", "generation finished",
     };
-    int failed = api_version_v1() != ADAI_API_VERSION;
+    int failed = api_version_v1() != ADAI_API_VERSION ||
+                 strcmp(version_string_v1(), ADAI_VERSION_STRING) != 0;
     for (int i = ADAI_OK; i <= ADAI_FINISHED; i++) {
         if (strcmp(adai_status_string((adai_status_t)i),
                    status_text[i]) != 0) failed = 1;
