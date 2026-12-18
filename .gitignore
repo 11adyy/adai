@@ -11,6 +11,8 @@ src/gpu_latency.out
 src/bench_parallel.out
 src/bench_quant.out
 src/bench_attention.out
+src/architecture_compare.out
+src/seed_floor.out
 src/fingerprint_model.out
 src/app.out
 src/libadai.a

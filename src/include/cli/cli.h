@@ -22,7 +22,7 @@ typedef enum {
 typedef struct {
     /* Mode */
     cli_mode_t mode;
-    
+
     /* Input/Output */
     char input_file[1024];
     char validation_file[1024]; /* optional explicit held-out corpus */
@@ -30,7 +30,7 @@ typedef struct {
     char tokenizer_path[1024]; /* empty = derive <model_path>.tokenizer */
     char checkpoint_dir[1024];
     char resume_path[1024];   /* empty = fresh run; "latest" resolves in checkpoint_dir */
-    
+
     /* Model architecture hyperparameters. Defaults match this project's
      * original hardcoded main.c values, so omitting these flags entirely
      * reproduces the previous behavior exactly. */
@@ -78,7 +78,7 @@ typedef struct {
     float weight_decay;        // decoupled weight decay (AdamW); 0 disables it
     unsigned int warmup_steps; // linear LR warmup length; 0 + total_steps==0 disables the schedule
     unsigned int total_steps;  // LR schedule horizon (warmup+cosine decay); 0 disables the schedule
-    
+
     /* Inference parameters */
     char prompt[1024];
     int generate_length;
@@ -91,7 +91,7 @@ typedef struct {
     char stop_sequences[CLI_MAX_STOP_SEQUENCES][CLI_MAX_STOP_SEQUENCE_LENGTH];
     size_t stop_sequence_count;
     unsigned int seed;
-    
+
     /* Flags */
     int use_gpu;
     int input_explicit;
@@ -103,7 +103,7 @@ typedef struct {
     /* Comma-separated option names explicitly supplied by the caller.
      * The immutable run manifest pairs this with all resolved values. */
     char explicit_options[2048];
-    
+
 } cli_args_t;
 
 /**

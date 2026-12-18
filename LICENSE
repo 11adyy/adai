@@ -2,6 +2,8 @@ MIT License
 
 Copyright (c) 2025-2026 Shubhendra Gautam
 
+Copyright (c) 2026 Noah Dylan Pelegrini (modifications)
+
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
 in the Software without restriction, including without limitation the rights
@@ -19,3 +21,16 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+Source provenance
+
+The original implementation, documentation, test corpora and historical results
+are from xylene-labs/DRANZER, main (2c5fdb9903a1258e5b12e59f15af64b656bf7b13),
+https://github.com/xylene-labs/DRANZER, by Shubhendra Gautam and contributors.
+The bundled smoke-test text originated at
+https://github.com/shubhgau/attention_in_c/blob/main/test.txt.
+Adai modifications include naming, public C identifiers, build configuration,
+vendoring and documentation.
+
+The chronological history is a replay of the original project with refreshed
+identifiers; the Git identity represents the account performing the migration.

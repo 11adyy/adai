@@ -498,13 +498,13 @@ static int process_training_token_range(neural_model_t *model,
 
 int main(int argc, char *argv[]) {
     cli_args_t args;
-    
+
     /* Parse command-line arguments */
     if (cli_parse(argc, argv, &args) != 0) {
         fprintf(stderr, "Error: Failed to parse command-line arguments\n");
         return 2;
     }
-    
+
     /* Handle help flag */
     if (args.help) {
         cli_print_help(argv[0]);
@@ -565,12 +565,12 @@ int main(int argc, char *argv[]) {
         return 2;
     }
 
-    
+
     /* Enable debug if requested */
     if (args.debug) {
         /* Debug flag is now part of cli_args_t, can be checked as needed */
     }
-    
+
     /* Print parsed arguments (compact view) */
     printf("\n>>> Mode: ");
     switch (args.mode) {
@@ -579,10 +579,10 @@ int main(int argc, char *argv[]) {
         case MODE_INFER: printf("INFER\n"); break;
         case MODE_GENERATE: printf("GENERATE\n"); break;
     }
-    
+
     if (args.use_gpu) printf(">>> GPU: enabled (if available)\n");
     printf("\n");
-    
+
     /* Dispatch to appropriate mode */
     switch (args.mode) {
         case MODE_EVAL:
@@ -762,7 +762,7 @@ int mode_train(const cli_args_t *args) {
     printf("   Corpus: %zu bytes, FNV-1a %016" PRIx64 "\n",
            corpus_stats.byte_count, corpus_stats.fingerprint);
     printf("   ✓ Token IDs and merge order frozen before optimization\n");
-    
+
     /* Create token stream processor - accumulates tokens for batching */
     token_stream_t *token_stream = token_stream_create(10000, 1000);
     if (token_stream == NULL) {
@@ -770,7 +770,7 @@ int mode_train(const cli_args_t *args) {
         tokenizer_free_encoder(encoder);
         return 1;
     }
-    
+
     printf("   ✓ Token stream buffer created (flush threshold: 1000 tokens)\n");
 
     /* ===== STEP 2: Initialize Model ===== */
@@ -923,13 +923,13 @@ int mode_train(const cli_args_t *args) {
            (size_t)args->batch_size * (size_t)args->gradient_accumulation_steps);
     printf("   Learning rate: %.8f, Minibatch shuffle: %s\n",
            args->learning_rate, args->shuffle ? "deterministic" : "disabled");
-    
+
     size_t starting_training_steps = model.training_steps;
     size_t total_tokens_processed = 0;
     char chunk_buffer[STREAM_CHUNK_SIZE + 1];
     int training_failed = 0;
     evaluation_report_t final_validation_report = {0};
-    
+
     for (int epoch = (int)start_epoch; epoch < args->epochs; epoch++) {
         uint64_t skip_for_epoch = (uint32_t)epoch == start_epoch ? resume_skip : 0;
         batch_reset(training_batch);
@@ -955,16 +955,16 @@ int mode_train(const cli_args_t *args) {
             training_failed = 1;
             break;
         }
-        
+
         printf("   Processing epoch %d/%d...\n", epoch + 1, args->epochs);
-        
+
         /* Process file in chunks */
         while (!stream_is_eof(epoch_stream)) {
             size_t chunk_size = stream_read_chunk(epoch_stream, chunk_buffer, STREAM_CHUNK_SIZE);
             if (chunk_size == 0) break;
-            
+
             chunk_buffer[chunk_size] = '\0';
-            
+
             /* The tokenizer was frozen before model initialization. Every
              * epoch therefore sees exactly the same token IDs. */
             bpe_tokens_t chunk_tokens = {0};
@@ -973,7 +973,7 @@ int mode_train(const cli_args_t *args) {
                 training_failed = 1;
                 break;
             }
-            
+
             if (chunk_tokens.token_count > 0) {
                 /* Add tokens to stream for batch processing */
                 if (token_stream_add(token_stream, chunk_tokens.token_ids,
@@ -984,7 +984,7 @@ int mode_train(const cli_args_t *args) {
                     break;
                 }
                 total_tokens_processed += chunk_tokens.token_count;
-                
+
                 /* Process batch when threshold reached */
                 if (token_stream_ready_to_flush(token_stream)) {
                     size_t stream_size = token_stream_get_size(token_stream);
@@ -998,7 +998,7 @@ int mode_train(const cli_args_t *args) {
                         fprintf(stderr, "Error: Training or checkpoint step failed\n");
                         training_failed = 1;
                     }
-                    
+
                     /* Progress reporting. Uses the running average loss
                      * (model.metrics.avg_loss), not the last single step's
                      * loss - now that every parameter trains (not just
@@ -1009,7 +1009,7 @@ int mode_train(const cli_args_t *args) {
                                (size_t)model.training_steps, model.metrics.avg_loss,
                                stream_get_total_read(epoch_stream) / (1024.0f * 1024.0f));
                     }
-                    
+
                     /* Keep everything from the first window that was not
                      * emitted. Unlike the sliding-by-one loop this replaced,
                      * no extra context prefix is retained: a window is
@@ -1023,11 +1023,11 @@ int mode_train(const cli_args_t *args) {
                     next_target = 0;
                 }
             }
-            
+
             free(chunk_tokens.token_ids);
             if (training_failed) break;
         }
-        
+
         if (!training_failed && bpe_encoder_has_special_tokens(encoder)) {
             uint32_t eos = BPE_EOS_TOKEN_ID;
             if (token_stream_add(token_stream, &eos, 1) != 0) {
@@ -1051,7 +1051,7 @@ int mode_train(const cli_args_t *args) {
         if (!training_failed) {
             token_stream_reset(token_stream);
         }
-        
+
         stream_reader_free(epoch_stream);
         if (training_failed) break;
         if (accumulator.prediction_cursor < skip_for_epoch) {
@@ -1145,7 +1145,7 @@ int mode_train(const cli_args_t *args) {
         }
         printf("   ✓ Final checkpoint saved: %s\n", final_checkpoint_path);
     }
-    
+
     printf("   Training complete!\n");
     printf("   New optimizer steps: %zu, Total optimizer steps: %u, Corpus tokens streamed: %zu\n",
            (size_t)model.training_steps - starting_training_steps,
@@ -1154,15 +1154,15 @@ int mode_train(const cli_args_t *args) {
 
     /* ===== STEP 4: Demonstrations ===== */
     printf("[4] Demonstrations...\n");
-    
+
     /* 4.1: Attention outputs */
     printf("[4.1] Multi-head attention output shapes:\n");
     printf("   Input: 1 token\n");
     printf("   Query shape: (1, %zu)\n", model.embedding_dim);
-    printf("   Output: %zu heads × %zu dim = %zu dim\n", 
+    printf("   Output: %zu heads × %zu dim = %zu dim\n",
            model.num_heads, model.embedding_dim / model.num_heads, model.embedding_dim);
     printf("   ✓ Attention mechanism validated\n");
-    
+
     /* 4.2: Random logits for sampling demo */
     printf("[4.2] Sampling strategies demonstration:\n");
     float *demo_logits = malloc(model.vocab_size * sizeof(float));
@@ -1175,18 +1175,18 @@ int mode_train(const cli_args_t *args) {
         for (size_t i = 0; i < model.vocab_size; i++) {
             demo_logits[i] = adai_rng_uniform(&demo_rng, 0.0f, 1.0f);
         }
-        
+
         uint32_t greedy = sample_greedy(demo_logits, model.vocab_size);
         printf("   - Greedy:   selected token %u\n", greedy);
-        
+
         uint32_t topk = sample_topk(demo_logits, model.vocab_size, 5, &demo_rng);
         printf("   - Top-5:    selected token %u\n", topk);
-        
+
         uint32_t topp = sample_topp(demo_logits, model.vocab_size, 0.9f, &demo_rng);
         printf("   - Top-p:    selected token %u\n", topp);
-        
+
         printf("   ✓ Sampling strategies demonstrated\n");
-        
+
         free(demo_logits);
     }
 
@@ -1205,7 +1205,7 @@ int mode_train(const cli_args_t *args) {
     };
     bundle_errors_t save_rc = model_bundle_save(
         &model, encoder, &bundle_metadata, args->model_path);
-    
+
     if (save_rc == BUNDLE_SUCCESS) {
         printf("   ✓ Atomic model + tokenizer bundle saved\n");
     } else {
@@ -1321,14 +1321,14 @@ int mode_eval(const cli_args_t *args) {
 /* ===== INFERENCE MODE ===== */
 int mode_infer(const cli_args_t *args) {
     printf("=== Neural Model Inference ===\n\n");
-    
+
     if (strlen(args->prompt) == 0) {
         fprintf(stderr, "Error: --prompt required for inference mode\n");
         return 1;
     }
-    
+
     printf("[1] Loading model from %s...\n", args->model_path);
-    
+
     neural_model_t model = {0};
     bpe_encoder_t *encoder = NULL;
     if (load_model_artifact(args, &model, &encoder) != 0) {
@@ -1342,7 +1342,7 @@ int mode_infer(const cli_args_t *args) {
     printf("   - Heads: %zu\n", model.num_heads);
 
     printf("[2] Tokenizing prompt: \"%s\"\n", args->prompt);
-    
+
     bpe_tokens_t tokens = {0};
     if (bpe_encode(encoder, args->prompt, strlen(args->prompt), &tokens) != BPE_SUCCESS) {
         fprintf(stderr, "Error: Failed to encode prompt\n");
@@ -1350,11 +1350,11 @@ int mode_infer(const cli_args_t *args) {
         tokenizer_free_encoder(encoder);
         return 1;
     }
-    
+
     printf("   Encoded to %zu tokens\n", tokens.token_count);
 
     printf("[3] Running inference...\n");
-    
+
     if (tokens.token_count > 0) {
         uint32_t *context = malloc(model.max_seq_len * sizeof(*context));
         size_t context_len = 0;
@@ -1410,21 +1410,21 @@ int mode_infer(const cli_args_t *args) {
     model_free(&model);
     tokenizer_free_encoder(encoder);
     free(tokens.token_ids);
-    
+
     return 0;
 }
 
 /* ===== GENERATION MODE ===== */
 int mode_generate(const cli_args_t *args) {
     printf("=== Neural Model Generation ===\n\n");
-    
+
     if (strlen(args->prompt) == 0) {
         fprintf(stderr, "Error: --prompt required for generation mode\n");
         return 1;
     }
-    
+
     printf("[1] Loading model from %s...\n", args->model_path);
-    
+
     neural_model_t model = {0};
     bpe_encoder_t *encoder = NULL;
     if (load_model_artifact(args, &model, &encoder) != 0) {
@@ -1435,7 +1435,7 @@ int mode_generate(const cli_args_t *args) {
     printf("   ✓ Model loaded\n");
 
     printf("[2] Tokenizing prompt: \"%s\"\n", args->prompt);
-    
+
     bpe_tokens_t tokens = {0};
     if (bpe_encode(encoder, args->prompt, strlen(args->prompt), &tokens) != BPE_SUCCESS ||
         tokens.token_count == 0) {
@@ -1445,7 +1445,7 @@ int mode_generate(const cli_args_t *args) {
         free(tokens.token_ids);
         return 1;
     }
-    
+
     printf("   Seed: %zu tokens\n", tokens.token_count);
 
     bpe_tokens_t stop_tokens[CLI_MAX_STOP_SEQUENCES] = {{0}};
@@ -1466,11 +1466,11 @@ int mode_generate(const cli_args_t *args) {
         stops[i].token_count = stop_tokens[i].token_count;
     }
 
-    printf("[3] Generating %d tokens with %s sampling...\n", 
+    printf("[3] Generating %d tokens with %s sampling...\n",
            args->generate_length,
            args->sampling_strategy == SAMPLING_GREEDY ? "greedy" :
            args->sampling_strategy == SAMPLING_TOPK ? "top-k" : "top-p");
-    
+
     size_t requested = args->generate_length > 0 ?
                            (size_t)args->generate_length : 0;
     if (requested > SIZE_MAX - model.max_seq_len ||
@@ -1495,7 +1495,7 @@ int mode_generate(const cli_args_t *args) {
         free(tokens.token_ids);
         return 1;
     }
-    
+
     size_t prompt_len = 0;
     if (generation_prepare_prompt(
             encoder, tokens.token_ids, tokens.token_count, generated,
@@ -1606,6 +1606,6 @@ int mode_generate(const cli_args_t *args) {
     model_free(&model);
     tokenizer_free_encoder(encoder);
     free(tokens.token_ids);
-    
+
     return 0;
 }

@@ -6,7 +6,7 @@
 /**
  * Debug logging macro
  * Usage: DEBUG_PRINT("message: %d\n", value);
- * 
+ *
  * Compile with DEBUG=1 to enable debug output:
  *   make DEBUG=1
  */

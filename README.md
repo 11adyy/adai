@@ -1,9 +1,5 @@
 # Adai
 
-[![CI](https://github.com/11adyy/adai/actions/workflows/ci.yml/badge.svg)](https://github.com/11adyy/adai/actions/workflows/ci.yml)
-[![Nightly](https://github.com/11adyy/adai/actions/workflows/nightly.yml/badge.svg)](https://github.com/11adyy/adai/actions/workflows/nightly.yml)
-[![Performance](https://github.com/11adyy/adai/actions/workflows/performance.yml/badge.svg)](https://github.com/11adyy/adai/actions/workflows/performance.yml)
-
 ### A decoder-only transformer, built from scratch in C
 
 Adai implements the model, training loop, backpropagation, optimizer, tokenizer, and inference
@@ -37,7 +33,7 @@ Make; see [Supported platforms](docs/platform-support.md) for other CPU, OS, Ope
 support levels.
 
 ```bash
-git clone https://github.com/11adyy/adai.git
+git clone https://github.com/11adyy/Adai.git
 cd Adai/src
 make
 
@@ -129,4 +125,3 @@ between operations, so a training step is not GPU-resident.
 ## License
 
 [MIT License](LICENSE). Built for learning, experimentation, and research.
-

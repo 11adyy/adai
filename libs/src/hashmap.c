@@ -154,19 +154,19 @@ static void hashmap_internal_free_value(void *value, hashmap_value_type_t value_
 int hashmap_insert_bytes(hashmap_t *map, const void *key, size_t key_length,
                          const void *value, hashmap_value_type_t value_type) {
     DEBUG_PRINT("Inserting key of %zu bytes with type=%d\n", key_length, value_type);
-    hashmap_errors_t rc = HASHMAP_SUCCESS; 
+    hashmap_errors_t rc = HASHMAP_SUCCESS;
 
     // Input validation
     if ( map == NULL ) {
-        return HASHMAP_NULL_MAP; 
+        return HASHMAP_NULL_MAP;
     }
 
     if ( key == NULL ) {
-        return HASHMAP_NULL_KEY; 
+        return HASHMAP_NULL_KEY;
     }
 
     if ( value == NULL ) {
-        return HASHMAP_NULL_VALUE; 
+        return HASHMAP_NULL_VALUE;
     }
 
     if ( value_type <= HASHMAP_VALUE_START || value_type >= HASHMAP_VALUE_END ) {
@@ -213,7 +213,7 @@ int hashmap_insert_bytes(hashmap_t *map, const void *key, size_t key_length,
     // If the bucket is empty, insert the new entry directly
     if ( map->buckets[bucket_index] == NULL ) {
         map->buckets[bucket_index] = new_entry;
-    } 
+    }
     // If the bucket is not empty, we need to check for existing keys and handle collisions by chaining
     else {
         hashmap_entry_t *current = map->buckets[bucket_index];

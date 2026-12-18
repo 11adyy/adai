@@ -16,9 +16,9 @@
 /* Get default CLI arguments */
 void cli_get_defaults(cli_args_t *out_args) {
     if (!out_args) return;
-    
+
     memset(out_args, 0, sizeof(cli_args_t));
-    
+
     out_args->mode = MODE_TRAIN;
     strcpy(out_args->input_file, "../test.txt");
     out_args->validation_file[0] = '\0';
@@ -61,7 +61,7 @@ void cli_get_defaults(cli_args_t *out_args) {
     out_args->weight_decay = 0.01f;
     out_args->warmup_steps = 0;
     out_args->total_steps = 0;
-    
+
     /* Inference defaults */
     out_args->generate_length = 50;
     out_args->sampling_strategy = SAMPLING_GREEDY;
@@ -71,7 +71,7 @@ void cli_get_defaults(cli_args_t *out_args) {
     out_args->repetition_penalty = 1.0f;
     out_args->minimum_generation_length = 0;
     out_args->seed = 1;
-    
+
     /* Flags */
     out_args->use_gpu = 0;
     out_args->debug = 0;
@@ -85,15 +85,15 @@ void cli_print_help(const char *program_name) {
     printf("║  Attention in C - Neural Model with Multi-Head Attention     ║\n");
     printf("║  Phase 1: Attention | Phase 2: Stability | Phase 3: Scale    ║\n");
     printf("╚═══════════════════════════════════════════════════════════════╝\n\n");
-    
+
     printf("Usage: %s [MODE] [OPTIONS]\n\n", program_name);
-    
+
     printf("MODES:\n");
     printf("  train       Train the model (default)\n");
     printf("  eval        Evaluate a model on an explicit held-out corpus\n");
     printf("  infer       Run inference on a prompt\n");
     printf("  generate    Generate text from seed\n\n");
-    
+
     printf("TRAINING OPTIONS:\n");
     printf("  --input FILE              Training/evaluation corpus (training default: ../test.txt)\n");
     printf("  --validation FILE         Optional held-out corpus evaluated after each epoch\n");
@@ -137,7 +137,7 @@ void cli_print_help(const char *program_name) {
     printf("  --weight-decay W          AdamW decoupled weight decay (default: 0.01)\n");
     printf("  --warmup-steps N          Linear LR warmup length (default: 0)\n");
     printf("  --total-steps N           LR schedule horizon; 0 disables warmup+cosine schedule (default: 0)\n\n");
-    
+
     printf("INFERENCE/GENERATION OPTIONS:\n");
     printf("  --prompt TEXT             Input prompt for inference\n");
     printf("  --length N                Generation length (default: 50)\n");
@@ -153,24 +153,24 @@ void cli_print_help(const char *program_name) {
     printf("  --stop TEXT               Stop on TEXT; repeat up to %d times\n",
            CLI_MAX_STOP_SEQUENCES);
     printf("                            These three options are valid only in generate mode.\n\n");
-    
+
     printf("GENERAL OPTIONS:\n");
     printf("  --gpu                     Offload forward-pass matmuls to a CUDA GPU if usable (see `make bench`\n");
     printf("                            for when this actually helps - a clear win at larger model sizes,\n");
     printf("                            slower than CPU at this project's small defaults)\n");
     printf("  --debug                   Enable debug output\n");
     printf("  --help                    Show this help message\n\n");
-    
+
     printf("EXAMPLES:\n");
     printf("  # Train on file\n");
     printf("  %s train --input data.txt --epochs 5 --batch-size 32\n\n", program_name);
-    
+
     printf("  # Train with GPU\n");
     printf("  %s train --input data.txt --gpu --epochs 10\n\n", program_name);
-    
+
     printf("  # Generate text from prompt\n");
     printf("  %s generate --prompt \"Hello world\" --length 100 --top-p 0.9\n\n", program_name);
-    
+
     printf("  # Inference with top-k sampling\n");
     printf("  %s infer --prompt \"Once upon a time\" --sampling topk --top-k 10\n\n", program_name);
 
@@ -523,9 +523,9 @@ int cli_parse(int argc, char *argv[], cli_args_t *out_args) {
 /* Print parsed arguments */
 void cli_print_args(const cli_args_t *args) {
     if (!args) return;
-    
+
     printf("\n=== CLI Configuration ===\n");
-    
+
     switch (args->mode) {
         case MODE_TRAIN:
             printf("Mode: TRAIN\n");
@@ -571,7 +571,7 @@ void cli_print_args(const cli_args_t *args) {
             printf("  Context window: %s\n", args->eval_window ? "explicit" : "model maximum");
             if (args->eval_window) printf("  Eval window: %zu\n", args->eval_window);
             break;
-            
+
         case MODE_INFER:
             printf("Mode: INFERENCE\n");
             printf("  Model: %s\n", args->model_path);
@@ -593,7 +593,7 @@ void cli_print_args(const cli_args_t *args) {
                     break;
             }
             break;
-            
+
         case MODE_GENERATE:
             printf("Mode: GENERATE\n");
             printf("  Model: %s\n", args->model_path);
@@ -623,9 +623,9 @@ void cli_print_args(const cli_args_t *args) {
             }
             break;
     }
-    
+
     if (args->use_gpu) printf("  GPU: YES\n");
     if (args->debug) printf("  Debug: YES\n");
-    
+
     printf("==========================\n\n");
 }

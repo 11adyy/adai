@@ -4,7 +4,7 @@
 /**
  * Debug logging macro
  * Usage: DEBUG_PRINT("message: %d\n", value).
- * 
+ *
  * Library code never chooses a terminal. A DEBUG build routes messages only
  * when the embedding application defines ADAI_DEBUG_SINK(fmt, ...)
  * (typically to its own callback/logger) in the compile flags. Without an

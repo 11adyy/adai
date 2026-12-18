@@ -18,7 +18,7 @@ typedef struct {
     size_t max_seq_len;
     uint32_t architecture_flags;
     float learning_rate;
-    
+
     /* Training hyperparameters */
     size_t batch_size;
     size_t gradient_accumulation_steps;
@@ -41,7 +41,7 @@ typedef struct {
     size_t validation_tokens;
     double validation_cross_entropy;
     double validation_perplexity;
-    
+
     /* Path settings */
     char model_path[1024];
     char tokenizer_path[1024];
@@ -49,7 +49,7 @@ typedef struct {
     char validation_path[1024];
     char checkpoint_dir[1024];
     char config_path[1024];
-    
+
 } config_t;
 
 /**

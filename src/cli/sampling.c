@@ -37,17 +37,17 @@ static float random_unit(uint64_t *rng_state) {
 /* Greedy sampling: select highest probability token */
 uint32_t sample_greedy(float *logits, size_t vocab_size) {
     if (!logits || vocab_size == 0) return 0;
-    
+
     uint32_t best_idx = 0;
     float best_logit = logits[0];
-    
+
     for (uint32_t i = 1; i < vocab_size; i++) {
         if (logits[i] > best_logit) {
             best_logit = logits[i];
             best_idx = i;
         }
     }
-    
+
     DEBUG_PRINT("Greedy sampling selected token %u\n", best_idx);
     return best_idx;
 }
@@ -56,23 +56,23 @@ uint32_t sample_greedy(float *logits, size_t vocab_size) {
 uint32_t sample_topk(float *logits, size_t vocab_size, size_t k,
                      uint64_t *rng_state) {
     if (!logits || vocab_size == 0 || k == 0) return 0;
-    
+
     if (k > vocab_size) k = vocab_size;
-    
+
     /* Optimized approach: find top-k without full sort */
     /* Allocate only necessary space for pairs */
     prob_idx_t *pairs = malloc(vocab_size * sizeof(prob_idx_t));
     if (!pairs) return 0;
-    
+
     for (size_t i = 0; i < vocab_size; i++) {
         pairs[i].prob = logits[i];
         pairs[i].idx = i;
     }
-    
+
     /* Partial sort: only get top-k elements (O(n log k) instead of O(n log n)) */
     /* For now using qsort but marking for future optimization with nth_element */
     qsort(pairs, vocab_size, sizeof(prob_idx_t), compare_prob_desc);
-    
+
     /* Compute probabilities only for top-k */
     float best_prob = pairs[0].prob;
     float sum = 0.0f;
@@ -81,12 +81,12 @@ uint32_t sample_topk(float *logits, size_t vocab_size, size_t k,
         pairs[i].prob = prob;  /* Reuse for storing computed probs */
         sum += prob;
     }
-    
+
     /* Sample from top-k with fast reciprocal division */
     float r = random_unit(rng_state) * sum;
     float acc = 0.0f;
     uint32_t selected = pairs[0].idx;
-    
+
     for (size_t i = 0; i < k; i++) {
         acc += pairs[i].prob;
         if (acc >= r) {
@@ -94,10 +94,10 @@ uint32_t sample_topk(float *logits, size_t vocab_size, size_t k,
             break;
         }
     }
-    
+
     free(pairs);
     DEBUG_PRINT("Top-k (k=%zu) sampling selected token %u\n", k, selected);
-    
+
     return selected;
 }
 
@@ -105,22 +105,22 @@ uint32_t sample_topk(float *logits, size_t vocab_size, size_t k,
 uint32_t sample_topp(float *logits, size_t vocab_size, float p,
                      uint64_t *rng_state) {
     if (!logits || vocab_size == 0 || p <= 0.0f || p > 1.0f) return 0;
-    
+
     /* Create probability-index pairs */
     prob_idx_t *pairs = malloc(vocab_size * sizeof(prob_idx_t));
     if (!pairs) return 0;
-    
+
     for (size_t i = 0; i < vocab_size; i++) {
         pairs[i].prob = logits[i];
         pairs[i].idx = i;
     }
-    
+
     /* Sort by probability (descending) */
     qsort(pairs, vocab_size, sizeof(prob_idx_t), compare_prob_desc);
-    
+
     /* Find threshold where cumulative prob reaches p - compute exp only once per element */
     float max_prob = pairs[0].prob;
-    
+
     /* First pass: compute normalized probabilities and find cutoff */
     float sum_all = 0.0f;
     float *exp_probs = malloc(vocab_size * sizeof(float));
@@ -128,17 +128,17 @@ uint32_t sample_topp(float *logits, size_t vocab_size, float p,
         free(pairs);
         return 0;
     }
-    
+
     for (size_t i = 0; i < vocab_size; i++) {
         exp_probs[i] = expf(pairs[i].prob - max_prob);
         sum_all += exp_probs[i];
     }
-    
+
     /* Find cutoff point for nucleus */
     float cumsum = 0.0f;
     size_t candidate_count = vocab_size;
     float inv_sum = 1.0f / sum_all;
-    
+
     for (size_t i = 0; i < vocab_size; i++) {
         cumsum += exp_probs[i] * inv_sum;
         if (cumsum >= p) {
@@ -148,18 +148,18 @@ uint32_t sample_topp(float *logits, size_t vocab_size, float p,
     }
 
     if (candidate_count == 0) candidate_count = 1;
-    
+
     /* Compute nucleus sum from cached exp values */
     float nucleus_sum = 0.0f;
     for (size_t i = 0; i < candidate_count; i++) {
         nucleus_sum += exp_probs[i];
     }
-    
+
     /* Sample from nucleus using normalized probabilities */
     float r = random_unit(rng_state) * nucleus_sum;
     float acc = 0.0f;
     uint32_t selected = pairs[0].idx;
-    
+
     for (size_t i = 0; i < candidate_count; i++) {
         acc += exp_probs[i];
         if (acc >= r) {
@@ -167,12 +167,12 @@ uint32_t sample_topp(float *logits, size_t vocab_size, float p,
             break;
         }
     }
-    
+
     free(exp_probs);
-    
+
     free(pairs);
     DEBUG_PRINT("Top-p (p=%.2f) sampling selected token %u from %zu candidates\n", p, selected, candidate_count);
-    
+
     return selected;
 }
 
@@ -234,26 +234,26 @@ beam_search_t beam_search_init(size_t beam_width, uint32_t initial_token) {
 /* Beam search step */
 uint32_t beam_search_step(float *logits, size_t vocab_size, beam_search_t *beam_search) {
     if (!logits || !beam_search || beam_search->num_beams == 0) return 0;
-    
+
     /* For simplicity, just return best scoring token (not full beam search) */
     /* Full beam search would track multiple hypotheses */
     uint32_t best_token = 0;
     float best_score = logits[0];
-    
+
     for (uint32_t i = 1; i < vocab_size; i++) {
         if (logits[i] > best_score) {
             best_score = logits[i];
             best_token = i;
         }
     }
-    
+
     /* Update best beam */
     if (beam_search->beams[0].length < 100) {
         beam_search->beams[0].tokens[beam_search->beams[0].length] = best_token;
         beam_search->beams[0].length++;
         beam_search->beams[0].score += best_score;
     }
-    
+
     return best_token;
 }
 
@@ -269,7 +269,7 @@ beam_t beam_search_best(const beam_search_t *beam_search) {
 /* Free beam search resources */
 void beam_search_free(beam_search_t *beam_search) {
     if (!beam_search) return;
-    
+
     for (size_t i = 0; i < beam_search->num_beams; i++) {
         free(beam_search->beams[i].tokens);
     }

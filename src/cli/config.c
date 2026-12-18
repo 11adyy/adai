@@ -13,7 +13,7 @@
 /* Get default configuration */
 void config_get_defaults(config_t *out_config) {
     if (!out_config) return;
-    
+
     out_config->vocab_size = 1000;
     out_config->embedding_dim = 64;
     out_config->num_heads = 4;
@@ -21,7 +21,7 @@ void config_get_defaults(config_t *out_config) {
     out_config->max_seq_len = 512;
     out_config->architecture_flags = 0;
     out_config->learning_rate = 0.001f;
-    
+
     out_config->batch_size = 1;           // Start with single sample
     out_config->gradient_accumulation_steps = 1;
     out_config->shuffle = 0;
@@ -42,7 +42,7 @@ void config_get_defaults(config_t *out_config) {
     out_config->validation_tokens = 0;
     out_config->validation_cross_entropy = 0.0;
     out_config->validation_perplexity = 0.0;
-    
+
     strcpy(out_config->model_path, "adai.pth");
     strcpy(out_config->tokenizer_path, "adai.pth.tokenizer");
     out_config->input_path[0] = '\0';
@@ -54,16 +54,16 @@ void config_get_defaults(config_t *out_config) {
 /* Load configuration from JSON file */
 int config_load(const char *filename, config_t *out_config) {
     if (!filename || !out_config) return -1;
-    
+
     FILE *f = fopen(filename, "r");
     if (!f) {
         fprintf(stderr, "Error: Could not open config file %s\n", filename);
         return -1;
     }
-    
+
     /* For now, use defaults and read basic values from simple text format */
     config_get_defaults(out_config);
-    
+
     /* Try to parse simple key=value format as fallback */
     char line[2048];
     while (fgets(line, sizeof(line), f)) {
@@ -106,26 +106,26 @@ int config_load(const char *filename, config_t *out_config) {
         if (sscanf(line, "validation_path = %1023[^\n]", out_config->validation_path)) continue;
         if (sscanf(line, "checkpoint_dir = %1023[^\n]", out_config->checkpoint_dir)) continue;
     }
-    
+
     fclose(f);
     DEBUG_PRINT("Configuration loaded from %s\n", filename);
-    
+
     return 0;
 }
 
 /* Save configuration to JSON file */
 int config_save(const char *filename, const config_t *config) {
     if (!filename || !config) return -1;
-    
+
     FILE *f = fopen(filename, "w");
     if (!f) {
         fprintf(stderr, "Error: Could not open config file %s for writing\n", filename);
         return -1;
     }
-    
+
     fprintf(f, "# Phase 3: Model Configuration\n");
     fprintf(f, "# This file defines hyperparameters for reproducible training\n\n");
-    
+
     fprintf(f, "# Model Architecture\n");
     fprintf(f, "vocab_size = %zu\n", config->vocab_size);
     fprintf(f, "embedding_dim = %zu\n", config->embedding_dim);
@@ -134,7 +134,7 @@ int config_save(const char *filename, const config_t *config) {
     fprintf(f, "max_seq_len = %zu\n", config->max_seq_len);
     fprintf(f, "architecture_flags = %" PRIu32 "\n\n",
             config->architecture_flags);
-    
+
     fprintf(f, "# Training Settings\n");
     fprintf(f, "learning_rate = %.8f\n", config->learning_rate);
     fprintf(f, "batch_size = %zu\n", config->batch_size);
@@ -164,7 +164,7 @@ int config_save(const char *filename, const config_t *config) {
         fprintf(f, "validation_perplexity = %.12f\n", config->validation_perplexity);
     }
     fprintf(f, "\n");
-    
+
     fprintf(f, "# Paths\n");
     fprintf(f, "model_path = %s\n", config->model_path);
     fprintf(f, "tokenizer_path = %s\n", config->tokenizer_path);
@@ -173,17 +173,17 @@ int config_save(const char *filename, const config_t *config) {
         fprintf(f, "validation_path = %s\n", config->validation_path);
     }
     fprintf(f, "checkpoint_dir = %s\n", config->checkpoint_dir);
-    
+
     fclose(f);
     DEBUG_PRINT("Configuration saved to %s\n", filename);
-    
+
     return 0;
 }
 
 /* Print configuration */
 void config_print(const config_t *config) {
     if (!config) return;
-    
+
     printf("\n=== Phase 3: Configuration ===\n");
     printf("Model Architecture:\n");
     printf("  Vocabulary size: %zu\n", config->vocab_size);
